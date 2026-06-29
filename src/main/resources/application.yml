@@ -1,0 +1,69 @@
+  server:
+    port: 8080
+    servlet:
+      context-path: /api
+
+  spring:
+    application:
+      name: webnhac_api
+
+    datasource:
+      url: jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/webnhac_db?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&useSSL=true&serverTimezone=UTC
+      username: HcuGyifqf2N47te.root
+      password: ${DB_PASSWORD:70segWWbSZDf14Zj}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        maximum-pool-size: 10
+        minimum-idle: 2
+        connection-timeout: 30000
+
+    jpa:
+      hibernate:
+        ddl-auto: update          # demo d�ng update, sau l�n th?t ??i th�nh validate
+      show-sql: true
+      properties:
+        hibernate:
+          format_sql: true
+          dialect: org.hibernate.dialect.MySQLDialect
+
+    mail:
+      host: smtp.gmail.com
+      port: 587
+      username: ${MAIL_USERNAME:your-email@gmail.com}
+      password: ${MAIL_PASSWORD:your-app-password}
+      properties:
+        mail:
+          smtp:
+            auth: true
+            starttls:
+              enable: true
+
+  # ===== C?u h�nh ri�ng c?a app =====
+  app:
+    jwt:
+      secret: ${JWT_SECRET:thay-doi-chuoi-bi-mat-nay-toi-thieu-32-ky-tu-ngau-nhien}
+      access-token-expiration: 3600000        # 1 gi? (ms)
+      refresh-token-expiration: 604800000     # 7 ng�y (ms)
+
+    otp:
+      expiration-minutes: 5
+
+    appwrite:
+      endpoint: https://cloud.appwrite.io/v1
+      project-id: ${APPWRITE_PROJECT_ID:your-project-id}
+      api-key: ${APPWRITE_API_KEY:your-api-key}
+      bucket-id: ${APPWRITE_BUCKET_ID:your-bucket-id}
+
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}
+      client-secret: ${GOOGLE_CLIENT_SECRET:your-google-client-secret}
+      redirect-uri: http://localhost:8080/api/auth/google/callback
+
+    vnpay:
+      tmn-code: ${VNPAY_TMN_CODE:your-tmn-code}
+      hash-secret: ${VNPAY_HASH_SECRET:your-hash-secret}
+      pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      return-url: http://localhost:3000/payment/result
+
+    cors:
+      allowed-origins: http://localhost:3000
