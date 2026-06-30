@@ -33,6 +33,11 @@ public enum ErrorCode {
     THE_LOAI_NOT_FOUND(404, "Không tìm thấy thể loại", HttpStatus.NOT_FOUND),
     THE_LOAI_ALREADY_EXISTS(400, "Thể loại đã tồn tại", HttpStatus.BAD_REQUEST),
 
+    // ===== Yêu cầu trở thành nhạc sĩ =====
+    ARTIST_REQUEST_NOT_FOUND(404, "Không tìm thấy yêu cầu", HttpStatus.NOT_FOUND),
+    ARTIST_REQUEST_ALREADY_PENDING(400, "Bạn đã có 1 yêu cầu đang chờ duyệt", HttpStatus.BAD_REQUEST),
+    ALREADY_ARTIST(400, "Bạn đã là nhạc sĩ rồi", HttpStatus.BAD_REQUEST),
+
     // ===== Playlist =====
     PLAYLIST_NOT_FOUND(404, "Không tìm thấy playlist", HttpStatus.NOT_FOUND),
 
