@@ -29,6 +29,10 @@ public enum ErrorCode {
     SONG_NOT_APPROVED(400, "Bài hát chưa được duyệt", HttpStatus.BAD_REQUEST),
     NOT_OWNER_OF_RESOURCE(403, "Bạn không phải chủ sở hữu nội dung này", HttpStatus.FORBIDDEN),
 
+    // ===== Thể loại =====
+    THE_LOAI_NOT_FOUND(404, "Không tìm thấy thể loại", HttpStatus.NOT_FOUND),
+    THE_LOAI_ALREADY_EXISTS(400, "Thể loại đã tồn tại", HttpStatus.BAD_REQUEST),
+
     // ===== Playlist =====
     PLAYLIST_NOT_FOUND(404, "Không tìm thấy playlist", HttpStatus.NOT_FOUND),
 

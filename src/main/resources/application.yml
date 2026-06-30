@@ -48,6 +48,9 @@ app:
   otp:
     expiration-minutes: 5
 
+  song:
+    min-seconds-to-count-view: 30
+
   appwrite:
     endpoint: https://cloud.appwrite.io/v1
     project-id: ${APPWRITE_PROJECT_ID:your-project-id}

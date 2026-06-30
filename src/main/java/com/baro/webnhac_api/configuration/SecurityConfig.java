@@ -30,10 +30,6 @@ public class SecurityConfig {
     // Các endpoint không cần đăng nhập
     private static final String[] PUBLIC_ENDPOINTS = {
             "/auth/**",
-            "/songs",
-            "/songs/*",
-            "/albums",
-            "/albums/*",
             "/genres",
             "/membership-plans",
             "/payments/vnpay/return",
@@ -49,6 +45,12 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // Các route con cần đăng nhập của /songs PHẢI khai báo trước route public chung,
+                        // vì authorizeHttpRequests xét theo thứ tự khai báo, rule khớp trước sẽ được áp dụng.
+                        .requestMatchers("/songs/pending").hasAnyRole("ADMIN", "STAFF")
+                        .requestMatchers("/songs/liked").authenticated()
+                        .requestMatchers("/albums/pending").hasAnyRole("ADMIN", "STAFF")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/songs", "/songs/*", "/albums", "/albums/*").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .anyRequest().authenticated()
                 )
