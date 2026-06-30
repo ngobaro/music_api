@@ -40,6 +40,8 @@ public enum ErrorCode {
 
     // ===== Playlist =====
     PLAYLIST_NOT_FOUND(404, "Không tìm thấy playlist", HttpStatus.NOT_FOUND),
+    SONG_ALREADY_IN_PLAYLIST(400, "Bài hát đã có trong playlist", HttpStatus.BAD_REQUEST),
+    SONG_NOT_IN_PLAYLIST(404, "Bài hát không có trong playlist", HttpStatus.NOT_FOUND),
 
     // ===== Payment =====
     PLAN_NOT_FOUND(404, "Không tìm thấy gói thành viên", HttpStatus.NOT_FOUND),
