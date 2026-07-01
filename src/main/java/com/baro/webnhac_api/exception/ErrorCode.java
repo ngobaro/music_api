@@ -43,6 +43,12 @@ public enum ErrorCode {
     SONG_ALREADY_IN_PLAYLIST(400, "Bài hát đã có trong playlist", HttpStatus.BAD_REQUEST),
     SONG_NOT_IN_PLAYLIST(404, "Bài hát không có trong playlist", HttpStatus.NOT_FOUND),
 
+    // ===== Bình luận / Báo cáo vi phạm =====
+    COMMENT_NOT_FOUND(404, "Không tìm thấy bình luận", HttpStatus.NOT_FOUND),
+    PARENT_COMMENT_NOT_FOUND(404, "Không tìm thấy bình luận cha", HttpStatus.NOT_FOUND),
+    REPORT_NOT_FOUND(404, "Không tìm thấy báo cáo", HttpStatus.NOT_FOUND),
+    INVALID_REPORT_TARGET(400, "Loại đối tượng báo cáo không hợp lệ", HttpStatus.BAD_REQUEST),
+
     // ===== Payment =====
     PLAN_NOT_FOUND(404, "Không tìm thấy gói thành viên", HttpStatus.NOT_FOUND),
     PAYMENT_NOT_FOUND(404, "Không tìm thấy giao dịch thanh toán", HttpStatus.NOT_FOUND),
