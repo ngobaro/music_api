@@ -1,5 +1,7 @@
 package com.baro.webnhac_api.module.binhluan.service.impl;
 
+import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.enums.Role;
 import com.baro.webnhac_api.exception.AppException;
 import com.baro.webnhac_api.exception.ErrorCode;
@@ -15,9 +17,9 @@ import com.baro.webnhac_api.module.binhluan.repository.BinhLuanRepository;
 import com.baro.webnhac_api.module.binhluan.service.CommentService;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -29,20 +31,21 @@ public class CommentServiceImpl implements CommentService {
     private final CommentMapper commentMapper;
 
     @Override
-    public List<CommentResponse> getComments(Long baiHatId, Long albumId) {
-        List<BinhLuan> list;
+    public PageResponse<CommentResponse> getComments(Long baiHatId, Long albumId, int page, int limit) {
+        Pageable pageable = PagingConstants.of(page, limit);
+        Page<BinhLuan> result;
 
         if (baiHatId != null) {
-            list = binhLuanRepository.findByBaiHatIdAndTrangThaiOrderByCreatedAtAsc(
-                    baiHatId, BinhLuan.TrangThaiBinhLuan.HIEN_THI);
+            result = binhLuanRepository.findByBaiHatIdAndTrangThaiOrderByCreatedAtAsc(
+                    baiHatId, BinhLuan.TrangThaiBinhLuan.HIEN_THI, pageable);
         } else if (albumId != null) {
-            list = binhLuanRepository.findByAlbumIdAndTrangThaiOrderByCreatedAtAsc(
-                    albumId, BinhLuan.TrangThaiBinhLuan.HIEN_THI);
+            result = binhLuanRepository.findByAlbumIdAndTrangThaiOrderByCreatedAtAsc(
+                    albumId, BinhLuan.TrangThaiBinhLuan.HIEN_THI, pageable);
         } else {
             throw new AppException(ErrorCode.VALIDATION_ERROR, "Cần truyền baiHatId hoặc albumId");
         }
 
-        return list.stream().map(commentMapper::toResponse).toList();
+        return PageResponse.from(result.map(commentMapper::toResponse));
     }
 
     @Override

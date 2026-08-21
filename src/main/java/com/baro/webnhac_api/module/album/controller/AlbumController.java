@@ -2,6 +2,7 @@ package com.baro.webnhac_api.module.album.controller;
 
 import com.baro.webnhac_api.common.dto.ApiResponse;
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.module.album.dto.AlbumRequest;
 import com.baro.webnhac_api.module.album.dto.AlbumResponse;
 import com.baro.webnhac_api.module.album.dto.RejectAlbumRequest;
@@ -22,8 +23,8 @@ public class AlbumController {
 
     @GetMapping
     public ApiResponse<PageResponse<AlbumResponse>> getApprovedAlbums(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_PAGE) int page,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit,
             @RequestParam(required = false) String search
     ) {
         return ApiResponse.success(albumService.getApprovedAlbums(page, limit, search));
@@ -32,8 +33,8 @@ public class AlbumController {
     @GetMapping("/pending")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ApiResponse<PageResponse<AlbumResponse>> getPendingAlbums(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int limit
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_PAGE) int page,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit
     ) {
         return ApiResponse.success(albumService.getPendingAlbums(page, limit));
     }
@@ -77,5 +78,17 @@ public class AlbumController {
                                              @Valid @RequestBody RejectAlbumRequest request,
                                              @AuthenticationPrincipal NguoiDung currentUser) {
         return ApiResponse.success("Đã từ chối album", albumService.reject(id, request.getLyDoTuChoi(), currentUser));
+    }
+
+    @PostMapping("/{id}/like")
+    public ApiResponse<Void> like(@PathVariable Long id, @AuthenticationPrincipal NguoiDung currentUser) {
+        albumService.likeAlbum(id, currentUser);
+        return ApiResponse.success(null);
+    }
+
+    @DeleteMapping("/{id}/like")
+    public ApiResponse<Void> unlike(@PathVariable Long id, @AuthenticationPrincipal NguoiDung currentUser) {
+        albumService.unlikeAlbum(id, currentUser);
+        return ApiResponse.success(null);
     }
 }

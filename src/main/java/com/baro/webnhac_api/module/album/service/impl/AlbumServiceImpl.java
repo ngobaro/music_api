@@ -1,6 +1,7 @@
 package com.baro.webnhac_api.module.album.service.impl;
 
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.enums.Role;
 import com.baro.webnhac_api.enums.TrangThaiDuyet;
 import com.baro.webnhac_api.exception.AppException;
@@ -10,11 +11,12 @@ import com.baro.webnhac_api.module.album.dto.AlbumResponse;
 import com.baro.webnhac_api.module.album.entity.Album;
 import com.baro.webnhac_api.module.album.mapper.AlbumMapper;
 import com.baro.webnhac_api.module.album.repository.AlbumRepository;
+import com.baro.webnhac_api.module.album.repository.YeuThichAlbumRepository;
+import com.baro.webnhac_api.module.album.entity.YeuThichAlbum;
 import com.baro.webnhac_api.module.album.service.AlbumService;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -25,10 +27,12 @@ public class AlbumServiceImpl implements AlbumService {
 
     private final AlbumRepository albumRepository;
     private final AlbumMapper albumMapper;
+    private final YeuThichAlbumRepository yeuThichAlbumRepository;
+    private final com.baro.webnhac_api.module.thongbao.service.NotificationService notificationService;
 
     @Override
     public PageResponse<AlbumResponse> getApprovedAlbums(int page, int limit, String search) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), limit);
+        Pageable pageable = PagingConstants.of(page, limit);
 
         Page<Album> albumPage = StringUtils.hasText(search)
                 ? albumRepository.findByTrangThaiAndTenAlbumContainingIgnoreCase(TrangThaiDuyet.DA_DUYET, search, pageable)
@@ -85,7 +89,7 @@ public class AlbumServiceImpl implements AlbumService {
 
     @Override
     public PageResponse<AlbumResponse> getPendingAlbums(int page, int limit) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), limit);
+        Pageable pageable = PagingConstants.of(page, limit);
         Page<Album> albumPage = albumRepository.findByTrangThai(TrangThaiDuyet.CHO_DUYET, pageable);
         return PageResponse.from(albumPage.map(albumMapper::toResponse));
     }
@@ -96,7 +100,13 @@ public class AlbumServiceImpl implements AlbumService {
         album.setTrangThai(TrangThaiDuyet.DA_DUYET);
         album.setNguoiDuyet(nguoiDuyet);
         album.setLyDoTuChoi(null);
-        return albumMapper.toResponse(albumRepository.save(album));
+        albumRepository.save(album);
+
+        notificationService.sendToUser(album.getNhacSi(),
+                com.baro.webnhac_api.module.thongbao.entity.ThongBao.LoaiThongBao.DUYET_BAI_HAT,
+                "Album \"" + album.getTenAlbum() + "\" của bạn đã được duyệt!", album.getId());
+
+        return albumMapper.toResponse(album);
     }
 
     @Override
@@ -105,7 +115,13 @@ public class AlbumServiceImpl implements AlbumService {
         album.setTrangThai(TrangThaiDuyet.TU_CHOI);
         album.setNguoiDuyet(nguoiDuyet);
         album.setLyDoTuChoi(lyDoTuChoi);
-        return albumMapper.toResponse(albumRepository.save(album));
+        albumRepository.save(album);
+
+        notificationService.sendToUser(album.getNhacSi(),
+                com.baro.webnhac_api.module.thongbao.entity.ThongBao.LoaiThongBao.TU_CHOI_BAI_HAT,
+                "Album \"" + album.getTenAlbum() + "\" bị từ chối. Lý do: " + lyDoTuChoi, album.getId());
+
+        return albumMapper.toResponse(album);
     }
 
     private Album findAlbumOrThrow(Long id) {
@@ -113,9 +129,6 @@ public class AlbumServiceImpl implements AlbumService {
                 .orElseThrow(() -> new AppException(ErrorCode.ALBUM_NOT_FOUND));
     }
 
-    /**
-     * Chỉ chủ sở hữu album (nhạc sĩ tạo ra nó) hoặc ADMIN mới được sửa/xóa.
-     */
     private void checkOwnership(Album album, NguoiDung currentUser) {
         boolean isOwner = album.getNhacSi().getId().equals(currentUser.getId());
         boolean isAdmin = currentUser.getVaiTro() == Role.ADMIN;
@@ -123,5 +136,20 @@ public class AlbumServiceImpl implements AlbumService {
         if (!isOwner && !isAdmin) {
             throw new AppException(ErrorCode.NOT_OWNER_OF_RESOURCE);
         }
+    }
+
+    @Override
+    public void likeAlbum(Long id, NguoiDung currentUser) {
+        if (!albumRepository.existsById(id)) throw new AppException(ErrorCode.ALBUM_NOT_FOUND);
+        if (yeuThichAlbumRepository.existsByNguoiDungIdAndAlbumId(currentUser.getId(), id)) return;
+        yeuThichAlbumRepository.save(YeuThichAlbum.builder()
+                .nguoiDungId(currentUser.getId())
+                .albumId(id)
+                .build());
+    }
+
+    @Override
+    public void unlikeAlbum(Long id, NguoiDung currentUser) {
+        yeuThichAlbumRepository.deleteByNguoiDungIdAndAlbumId(currentUser.getId(), id);
     }
 }

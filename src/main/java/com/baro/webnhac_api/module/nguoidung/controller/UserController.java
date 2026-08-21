@@ -2,6 +2,7 @@ package com.baro.webnhac_api.module.nguoidung.controller;
 
 import com.baro.webnhac_api.common.dto.ApiResponse;
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.enums.Role;
 import com.baro.webnhac_api.module.nguoidung.dto.UpdateRoleRequest;
 import com.baro.webnhac_api.module.nguoidung.dto.UpdateStatusRequest;
@@ -22,8 +23,8 @@ public class UserController {
 
     @GetMapping
     public ApiResponse<PageResponse<UserResponse>> getAllUsers(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_PAGE) int page,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Role vaiTro
     ) {

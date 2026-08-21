@@ -28,4 +28,17 @@ public interface BaiHatRepository extends JpaRepository<BaiHat, Long> {
     List<BaiHat> findByAlbumIdAndTrangThai(Long albumId, TrangThaiDuyet trangThai);
 
     Page<BaiHat> findByNhacSiId(Long nhacSiId, Pageable pageable);
+
+    List<BaiHat> findTop5ByNhacSiIdAndTrangThaiOrderByLuotNgheDesc(Long nhacSiId, TrangThaiDuyet trangThai);
+
+    List<BaiHat> findTop5ByNhacSiIdAndTrangThaiOrderByCreatedAtDesc(Long nhacSiId, TrangThaiDuyet trangThai);
+
+    List<BaiHat> findTop5ByNhacSiIdOrderByCreatedAtDesc(Long nhacSiId);
+
+    long countByNhacSiId(Long nhacSiId);
+
+    long countByNhacSiIdAndTrangThai(Long nhacSiId, TrangThaiDuyet trangThai);
+
+    @Query("SELECT COALESCE(SUM(b.luotNghe), 0) FROM BaiHat b WHERE b.nhacSi.id = :nhacSiId")
+    long sumLuotNgheByNhacSiId(@Param("nhacSiId") Long nhacSiId);
 }

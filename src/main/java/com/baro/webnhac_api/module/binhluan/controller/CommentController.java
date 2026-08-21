@@ -1,6 +1,8 @@
 package com.baro.webnhac_api.module.binhluan.controller;
 
 import com.baro.webnhac_api.common.dto.ApiResponse;
+import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.module.binhluan.dto.CommentRequest;
 import com.baro.webnhac_api.module.binhluan.dto.CommentResponse;
 import com.baro.webnhac_api.module.binhluan.service.CommentService;
@@ -10,8 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/comments")
 @RequiredArgsConstructor
@@ -20,11 +20,13 @@ public class CommentController {
     private final CommentService commentService;
 
     @GetMapping
-    public ApiResponse<List<CommentResponse>> getComments(
+    public ApiResponse<PageResponse<CommentResponse>> getComments(
             @RequestParam(required = false) Long songId,
-            @RequestParam(required = false) Long albumId
+            @RequestParam(required = false) Long albumId,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_PAGE) int page,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit
     ) {
-        return ApiResponse.success(commentService.getComments(songId, albumId));
+        return ApiResponse.success(commentService.getComments(songId, albumId, page, limit));
     }
 
     @PostMapping

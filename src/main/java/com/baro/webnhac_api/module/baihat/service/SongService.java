@@ -4,16 +4,17 @@ import com.baro.webnhac_api.common.dto.PageResponse;
 import com.baro.webnhac_api.module.baihat.dto.SongRequest;
 import com.baro.webnhac_api.module.baihat.dto.SongResponse;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface SongService {
 
-    PageResponse<SongResponse> getApprovedSongs(int page, int limit, String search, Long theLoaiId);
+    PageResponse<SongResponse> getApprovedSongs(int page, int limit, String search, Long theLoaiId, String sort);
 
     SongResponse getById(Long id);
 
-    SongResponse create(SongRequest request, NguoiDung nhacSi);
+    SongResponse create(SongRequest request, MultipartFile audioFile, MultipartFile coverFile, NguoiDung nhacSi);
 
-    SongResponse update(Long id, SongRequest request, NguoiDung currentUser);
+    SongResponse update(Long id, SongRequest request, MultipartFile audioFile, MultipartFile coverFile, NguoiDung currentUser);
 
     void delete(Long id, NguoiDung currentUser);
 
@@ -30,4 +31,6 @@ public interface SongService {
     void unlikeSong(Long id, NguoiDung currentUser);
 
     PageResponse<SongResponse> getLikedSongs(int page, int limit, NguoiDung currentUser);
+
+    PageResponse<SongResponse> getHistory(int page, int limit, NguoiDung currentUser);
 }

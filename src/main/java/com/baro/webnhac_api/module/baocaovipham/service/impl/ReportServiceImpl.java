@@ -1,6 +1,7 @@
 package com.baro.webnhac_api.module.baocaovipham.service.impl;
 
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.exception.AppException;
 import com.baro.webnhac_api.exception.ErrorCode;
 import com.baro.webnhac_api.module.baocaovipham.dto.ReportRequest;
@@ -14,7 +15,6 @@ import com.baro.webnhac_api.module.binhluan.repository.BinhLuanRepository;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -42,7 +42,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public PageResponse<ReportResponse> getReports(int page, int limit, String trangThai) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), limit);
+        Pageable pageable = PagingConstants.of(page, limit);
 
         BaoCaoViPham.TrangThaiBaoCao trangThaiEnum = StringUtils.hasText(trangThai)
                 ? BaoCaoViPham.TrangThaiBaoCao.valueOf(trangThai)

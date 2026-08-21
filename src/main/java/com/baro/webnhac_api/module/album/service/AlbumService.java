@@ -22,4 +22,8 @@ public interface AlbumService {
     AlbumResponse approve(Long id, NguoiDung nguoiDuyet);
 
     AlbumResponse reject(Long id, String lyDoTuChoi, NguoiDung nguoiDuyet);
+
+    void likeAlbum(Long id, NguoiDung currentUser);
+
+    void unlikeAlbum(Long id, NguoiDung currentUser);
 }

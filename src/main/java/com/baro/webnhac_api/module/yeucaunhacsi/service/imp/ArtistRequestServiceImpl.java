@@ -1,6 +1,7 @@
 package com.baro.webnhac_api.module.yeucaunhacsi.service.impl;
 
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.enums.Role;
 import com.baro.webnhac_api.enums.TrangThaiDuyet;
 import com.baro.webnhac_api.exception.AppException;
@@ -17,7 +18,6 @@ import com.baro.webnhac_api.module.yeucaunhacsi.repository.YeuCauTroThanhNhacSiR
 import com.baro.webnhac_api.module.yeucaunhacsi.service.ArtistRequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,7 +64,7 @@ public class ArtistRequestServiceImpl implements ArtistRequestService {
 
     @Override
     public PageResponse<ArtistRequestResponse> getPendingRequests(int page, int limit) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), limit);
+        Pageable pageable = PagingConstants.of(page, limit);
         Page<YeuCauTroThanhNhacSi> result = artistRequestRepository.findByTrangThai(TrangThaiDuyet.CHO_DUYET, pageable);
         return PageResponse.from(result.map(artistRequestMapper::toResponse));
     }

@@ -1,6 +1,7 @@
 package com.baro.webnhac_api.module.nguoidung.service.impl;
 
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.enums.Role;
 import com.baro.webnhac_api.exception.AppException;
 import com.baro.webnhac_api.exception.ErrorCode;
@@ -11,7 +12,6 @@ import com.baro.webnhac_api.module.nguoidung.repository.NguoiDungRepository;
 import com.baro.webnhac_api.module.nguoidung.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public PageResponse<UserResponse> getAllUsers(int page, int limit, String search, Role vaiTro) {
-        Pageable pageable = PageRequest.of(Math.max(page - 1, 0), limit);
+        Pageable pageable = PagingConstants.of(page, limit);
         Page<NguoiDung> userPage = nguoiDungRepository.searchUsers(search, vaiTro, pageable);
         Page<UserResponse> responsePage = userPage.map(userMapper::toUserResponse);
         return PageResponse.from(responsePage);

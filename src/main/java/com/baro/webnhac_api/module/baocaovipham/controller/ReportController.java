@@ -2,6 +2,7 @@ package com.baro.webnhac_api.module.baocaovipham.controller;
 
 import com.baro.webnhac_api.common.dto.ApiResponse;
 import com.baro.webnhac_api.common.dto.PageResponse;
+import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.module.baocaovipham.dto.ReportRequest;
 import com.baro.webnhac_api.module.baocaovipham.dto.ReportResponse;
 import com.baro.webnhac_api.module.baocaovipham.service.ReportService;
@@ -28,8 +29,8 @@ public class ReportController {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ApiResponse<PageResponse<ReportResponse>> getReports(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_PAGE) int page,
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit,
             @RequestParam(defaultValue = "CHO_XU_LY") String trangThai
     ) {
         return ApiResponse.success(reportService.getReports(page, limit, trangThai));

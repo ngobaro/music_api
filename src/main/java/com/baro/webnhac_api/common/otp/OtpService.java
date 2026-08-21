@@ -1,3 +1,4 @@
+// src/main/java/com/baro/webnhac_api/common/otp/OtpService.java
 package com.baro.webnhac_api.common.otp;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +29,24 @@ public class OtpService {
         return code;
     }
 
+    /**
+     * Kiểm tra OTP đúng/còn hạn hay không nhưng KHÔNG xóa khỏi store.
+     * Dùng cho bước /auth/verify-otp (chỉ xác nhận, chưa đổi mật khẩu).
+     */
+    public boolean peekOtp(String key, String code) {
+        OtpEntry entry = otpStore.get(key);
+        if (entry == null) return false;
+        if (System.currentTimeMillis() > entry.expireAtMillis()) {
+            otpStore.remove(key);
+            return false;
+        }
+        return entry.code().equals(code);
+    }
+
+    /**
+     * Kiểm tra OTP và xóa khỏi store nếu đúng (dùng 1 lần).
+     * Dùng cho bước /auth/reset-password (bước thật sự tiêu mã OTP).
+     */
     public boolean verifyOtp(String key, String code) {
         OtpEntry entry = otpStore.get(key);
         if (entry == null) return false;

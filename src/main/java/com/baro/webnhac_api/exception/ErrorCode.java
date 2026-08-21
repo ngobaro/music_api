@@ -15,6 +15,7 @@ public enum ErrorCode {
     INVALID_CREDENTIALS(401, "Sai thông tin đăng nhập", HttpStatus.UNAUTHORIZED),
     TOKEN_INVALID(401, "Token không hợp lệ hoặc đã hết hạn", HttpStatus.UNAUTHORIZED),
     OTP_INVALID(400, "Mã OTP không đúng hoặc đã hết hạn", HttpStatus.BAD_REQUEST),
+    WRONG_OLD_PASSWORD(400, "Mật khẩu hiện tại không đúng", HttpStatus.BAD_REQUEST),
 
     // ===== Authorization =====
     ACCESS_DENIED(403, "Bạn không có quyền thực hiện hành động này", HttpStatus.FORBIDDEN),
@@ -42,6 +43,7 @@ public enum ErrorCode {
     PLAYLIST_NOT_FOUND(404, "Không tìm thấy playlist", HttpStatus.NOT_FOUND),
     SONG_ALREADY_IN_PLAYLIST(400, "Bài hát đã có trong playlist", HttpStatus.BAD_REQUEST),
     SONG_NOT_IN_PLAYLIST(404, "Bài hát không có trong playlist", HttpStatus.NOT_FOUND),
+    UPLOAD_FAILED(401,"Upload fail", HttpStatus.UNAUTHORIZED),
 
     // ===== Bình luận / Báo cáo vi phạm =====
     COMMENT_NOT_FOUND(404, "Không tìm thấy bình luận", HttpStatus.NOT_FOUND),
