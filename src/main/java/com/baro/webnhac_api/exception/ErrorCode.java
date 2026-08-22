@@ -43,7 +43,7 @@ public enum ErrorCode {
     PLAYLIST_NOT_FOUND(404, "Không tìm thấy playlist", HttpStatus.NOT_FOUND),
     SONG_ALREADY_IN_PLAYLIST(400, "Bài hát đã có trong playlist", HttpStatus.BAD_REQUEST),
     SONG_NOT_IN_PLAYLIST(404, "Bài hát không có trong playlist", HttpStatus.NOT_FOUND),
-    UPLOAD_FAILED(401,"Upload fail", HttpStatus.UNAUTHORIZED),
+    UPLOAD_FAILED(500, "Tải file lên thất bại, vui lòng thử lại", HttpStatus.INTERNAL_SERVER_ERROR),
 
     // ===== Bình luận / Báo cáo vi phạm =====
     COMMENT_NOT_FOUND(404, "Không tìm thấy bình luận", HttpStatus.NOT_FOUND),

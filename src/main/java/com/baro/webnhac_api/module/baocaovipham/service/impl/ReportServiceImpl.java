@@ -13,6 +13,8 @@ import com.baro.webnhac_api.module.baocaovipham.service.ReportService;
 import com.baro.webnhac_api.module.binhluan.entity.BinhLuan;
 import com.baro.webnhac_api.module.binhluan.repository.BinhLuanRepository;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
+import com.baro.webnhac_api.module.thongbao.entity.ThongBao;
+import com.baro.webnhac_api.module.thongbao.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +28,7 @@ public class ReportServiceImpl implements ReportService {
     private final BaoCaoViPhamRepository baoCaoViPhamRepository;
     private final BinhLuanRepository binhLuanRepository;
     private final ReportMapper reportMapper;
+    private final NotificationService notificationService;
 
     @Override
     public ReportResponse create(ReportRequest request, NguoiDung currentUser) {
@@ -37,7 +40,12 @@ public class ReportServiceImpl implements ReportService {
                 .trangThai(BaoCaoViPham.TrangThaiBaoCao.CHO_XU_LY)
                 .build();
 
-        return reportMapper.toResponse(baoCaoViPhamRepository.save(baoCao));
+        BaoCaoViPham saved = baoCaoViPhamRepository.save(baoCao);
+
+        notificationService.sendToStaffAndAdmins(ThongBao.LoaiThongBao.BAO_CAO_MOI,
+                "Có báo cáo vi phạm mới cần xử lý", saved.getId());
+
+        return reportMapper.toResponse(saved);
     }
 
     @Override

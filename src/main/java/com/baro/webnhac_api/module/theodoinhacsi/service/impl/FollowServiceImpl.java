@@ -112,12 +112,17 @@ public class FollowServiceImpl implements FollowService {
     }
 
     @Override
-    public PageResponse<ArtistSummaryResponse> getArtists(String sort, int page, int limit) {
+    public PageResponse<ArtistSummaryResponse> getArtists(String sort, int page, int limit, String search) {
         Pageable pageable = PagingConstants.of(page, limit);
 
-        Page<NguoiDung> artistPage = "recent".equalsIgnoreCase(sort)
-                ? nguoiDungRepository.findRecentArtists(pageable)
-                : nguoiDungRepository.findPopularArtists(pageable);
+        Page<NguoiDung> artistPage;
+        if (search != null && !search.isBlank()) {
+            artistPage = nguoiDungRepository.searchArtists(search, pageable);
+        } else if ("recent".equalsIgnoreCase(sort)) {
+            artistPage = nguoiDungRepository.findRecentArtists(pageable);
+        } else {
+            artistPage = nguoiDungRepository.findPopularArtists(pageable);
+        }
 
         Page<ArtistSummaryResponse> result = artistPage.map(nhacSi -> {
             long soNguoiTheoDoi = theoDoiRepository.countByNhacSiId(nhacSi.getId());

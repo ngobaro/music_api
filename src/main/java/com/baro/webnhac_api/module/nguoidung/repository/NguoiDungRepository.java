@@ -8,9 +8,20 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
+
+    /**
+     * Danh sách Staff/Admin đang hoạt động - dùng để phát thông báo nội dung mới cần duyệt.
+     */
+    @Query("""
+            SELECT n FROM NguoiDung n
+            WHERE n.vaiTro IN (com.baro.webnhac_api.enums.Role.STAFF, com.baro.webnhac_api.enums.Role.ADMIN)
+              AND n.laHoatDong = true
+            """)
+    List<NguoiDung> findActiveStaffAndAdmins();
 
     Optional<NguoiDung> findByEmail(String email);
 
@@ -63,4 +74,16 @@ public interface NguoiDungRepository extends JpaRepository<NguoiDung, Long> {
             ORDER BY COALESCE(SUM(b.luotNghe), 0) DESC
             """)
     Page<NguoiDung> findPopularArtists(Pageable pageable);
+
+    /**
+     * Tìm nghệ sĩ theo tên - dùng cho thanh tìm kiếm chung.
+     */
+    @Query("""
+            SELECT n FROM NguoiDung n
+            WHERE n.vaiTro = com.baro.webnhac_api.enums.Role.NHAC_SI
+              AND n.laHoatDong = true
+              AND LOWER(n.hoTen) LIKE LOWER(CONCAT('%', :search, '%'))
+            ORDER BY n.hoTen ASC
+            """)
+    Page<NguoiDung> searchArtists(@Param("search") String search, Pageable pageable);
 }

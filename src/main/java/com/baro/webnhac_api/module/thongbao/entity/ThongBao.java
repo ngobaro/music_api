@@ -49,6 +49,11 @@ public class ThongBao {
         DUYET_BAI_HAT,
         TU_CHOI_BAI_HAT,
         BINH_LUAN_MOI,
-        HE_THONG
+        HE_THONG,
+        // ===== Thông báo cho Staff/Admin khi có nội dung mới cần duyệt =====
+        BAI_HAT_CHO_DUYET,
+        ALBUM_CHO_DUYET,
+        BAO_CAO_MOI,
+        YEU_CAU_NHAC_SI_MOI
     }
 }

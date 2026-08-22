@@ -8,6 +8,8 @@ import com.baro.webnhac_api.exception.AppException;
 import com.baro.webnhac_api.exception.ErrorCode;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
 import com.baro.webnhac_api.module.nguoidung.repository.NguoiDungRepository;
+import com.baro.webnhac_api.module.thongbao.entity.ThongBao;
+import com.baro.webnhac_api.module.thongbao.service.NotificationService;
 import com.baro.webnhac_api.module.wallet.entity.ViNhacSi;
 import com.baro.webnhac_api.module.wallet.repository.ViNhacSiRepository;
 import com.baro.webnhac_api.module.yeucaunhacsi.dto.ArtistRequestDto;
@@ -32,6 +34,7 @@ public class ArtistRequestServiceImpl implements ArtistRequestService {
     private final NguoiDungRepository nguoiDungRepository;
     private final ViNhacSiRepository viNhacSiRepository;
     private final ArtistRequestMapper artistRequestMapper;
+    private final NotificationService notificationService;
 
     @Override
     public ArtistRequestResponse createRequest(ArtistRequestDto request, NguoiDung currentUser) {
@@ -52,7 +55,12 @@ public class ArtistRequestServiceImpl implements ArtistRequestService {
                 .trangThai(TrangThaiDuyet.CHO_DUYET)
                 .build();
 
-        return artistRequestMapper.toResponse(artistRequestRepository.save(entity));
+        YeuCauTroThanhNhacSi saved = artistRequestRepository.save(entity);
+
+        notificationService.sendToStaffAndAdmins(ThongBao.LoaiThongBao.YEU_CAU_NHAC_SI_MOI,
+                "Có yêu cầu trở thành nhạc sĩ mới từ \"" + request.getTenNgheSi() + "\"", saved.getId());
+
+        return artistRequestMapper.toResponse(saved);
     }
 
     @Override

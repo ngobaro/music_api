@@ -19,6 +19,7 @@ public class UserResponse {
     private String email;
     private String soDienThoai;
     private String anhDaiDien;
+    private String tieuSu;
     private Role vaiTro;
     private GoiThanhVien goiThanhVien;
     private LocalDateTime ngayHetHanGoi;

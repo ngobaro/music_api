@@ -44,6 +44,9 @@ public class NguoiDung extends AuditableEntity implements UserDetails {
     @Column(name = "anh_dai_dien", length = 500)
     private String anhDaiDien;
 
+    @Column(name = "tieu_su", columnDefinition = "TEXT")
+    private String tieuSu;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "vai_tro", nullable = false)
     @Builder.Default

@@ -7,6 +7,11 @@ spring:
   application:
     name: webnhac_api
 
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
   datasource:
     url: jdbc:mysql://gateway01.ap-southeast-1.prod.aws.tidbcloud.com:4000/webnhac_db?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&useSSL=true&serverTimezone=UTC
     username: HcuGyifqf2N47te.root
@@ -49,13 +54,18 @@ app:
     expiration-minutes: 5
 
   song:
-    min-seconds-to-count-view: 30
+    min-seconds-to-count-view: 15
+
+  wallet:
+    don-gia-moi-view: 20  # VNĐ mỗi view hợp lệ
 
   appwrite:
-    endpoint: https://cloud.appwrite.io/v1
-    project-id: ${APPWRITE_PROJECT_ID:your-project-id}
-    api-key: ${APPWRITE_API_KEY:your-api-key}
-    bucket-id: ${APPWRITE_BUCKET_ID:your-bucket-id}
+    endpoint: https://sgp.cloud.appwrite.io/v1
+    project-id: 6a4272820029d5165043
+    api-key: standard_05c62497744d736f35a6932ccf0700e19362168ad81d83bb497aa98677603d969249f8410866ae9ca6a702019efac0e8cc4eeef34b5d252972ca6065cdf0107844edee3bce6dad98673568ea733826de4883d847a0da6f2be3411b861a8556e5903fee366fe0fa0cb27a045c673e868b818d3a5507da92c06e457e41c39e039c
+    bucket-id: 6a464d6100049fc898b6
+    bucket-audio-id: 6a464d6100049fc898b6
+    bucket-cover-id: 6a464d6100049fc898b6
 
   google:
     client-id: ${GOOGLE_CLIENT_ID:your-google-client-id}

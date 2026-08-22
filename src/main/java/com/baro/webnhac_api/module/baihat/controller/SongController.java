@@ -72,7 +72,7 @@ public class SongController {
             @RequestPart("audioFile") MultipartFile audioFile,
             @RequestPart(value = "coverFile", required = false) MultipartFile coverFile,
             @AuthenticationPrincipal NguoiDung currentUser) {
-        return ApiResponse.success("Đăng bài hát thành công, đang chờ duyệt",
+        return ApiResponse.success("Đăng bài hát thành công",
                 songService.create(request, audioFile, coverFile, currentUser));
     }
 
@@ -111,7 +111,7 @@ public class SongController {
     public ApiResponse<SongResponse> reject(@PathVariable Long id,
                                             @Valid @RequestBody RejectSongRequest request,
                                             @AuthenticationPrincipal NguoiDung currentUser) {
-        return ApiResponse.success("Đã từ chối bài hát", songService.reject(id, request.getLyDoTuChoi(), currentUser));
+        return ApiResponse.success("Đã gỡ bài hát xuống", songService.reject(id, request.getLyDoTuChoi(), currentUser));
     }
 
     @GetMapping("/history")

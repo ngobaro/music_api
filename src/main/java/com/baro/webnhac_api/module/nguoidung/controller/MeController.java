@@ -4,10 +4,12 @@ import com.baro.webnhac_api.common.appwrite.AppwriteFileService;
 import com.baro.webnhac_api.common.dto.ApiResponse;
 import com.baro.webnhac_api.exception.AppException;
 import com.baro.webnhac_api.exception.ErrorCode;
+import com.baro.webnhac_api.module.nguoidung.dto.UpdateProfileRequest;
 import com.baro.webnhac_api.module.nguoidung.dto.UserResponse;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
 import com.baro.webnhac_api.module.nguoidung.mapper.UserMapper;
 import com.baro.webnhac_api.module.nguoidung.repository.NguoiDungRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +36,22 @@ public class MeController {
     @GetMapping
     public ApiResponse<UserResponse> getMe(@AuthenticationPrincipal NguoiDung currentUser) {
         return ApiResponse.success(userMapper.toUserResponse(currentUser));
+    }
+
+    /**
+     * Tự cập nhật họ tên + tiểu sử của chính mình.
+     */
+    @PatchMapping
+    public ApiResponse<UserResponse> updateMe(@Valid @RequestBody UpdateProfileRequest request,
+                                              @AuthenticationPrincipal NguoiDung currentUser) {
+        NguoiDung nguoiDung = nguoiDungRepository.findById(currentUser.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
+        nguoiDung.setHoTen(request.getHoTen());
+        nguoiDung.setTieuSu(request.getTieuSu());
+        nguoiDungRepository.save(nguoiDung);
+
+        return ApiResponse.success("Cập nhật hồ sơ thành công", userMapper.toUserResponse(nguoiDung));
     }
 
     /**

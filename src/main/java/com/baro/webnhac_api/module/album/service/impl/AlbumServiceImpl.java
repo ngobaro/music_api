@@ -58,7 +58,13 @@ public class AlbumServiceImpl implements AlbumService {
                 .trangThai(TrangThaiDuyet.CHO_DUYET)
                 .build();
 
-        return albumMapper.toResponse(albumRepository.save(album));
+        Album saved = albumRepository.save(album);
+
+        notificationService.sendToStaffAndAdmins(
+                com.baro.webnhac_api.module.thongbao.entity.ThongBao.LoaiThongBao.ALBUM_CHO_DUYET,
+                "Album mới \"" + saved.getTenAlbum() + "\" đang chờ duyệt", saved.getId());
+
+        return albumMapper.toResponse(saved);
     }
 
     @Override

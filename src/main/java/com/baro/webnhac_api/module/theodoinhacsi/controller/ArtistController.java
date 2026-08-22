@@ -24,9 +24,10 @@ public class ArtistController {
     public ApiResponse<PageResponse<ArtistSummaryResponse>> getArtists(
             @RequestParam(defaultValue = "popular") String sort,   // "popular" | "recent"
             @RequestParam(defaultValue = PagingConstants.DEFAULT_PAGE) int page,
-            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit
+            @RequestParam(defaultValue = PagingConstants.DEFAULT_LIMIT) int limit,
+            @RequestParam(required = false) String search
     ) {
-        return ApiResponse.success(followService.getArtists(sort, page, limit));
+        return ApiResponse.success(followService.getArtists(sort, page, limit, search));
     }
 
     // ===== Trang nhạc sĩ (public) =====

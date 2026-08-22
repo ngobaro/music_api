@@ -3,6 +3,7 @@ package com.baro.webnhac_api.module.thongbao.service;
 import com.baro.webnhac_api.common.dto.PageResponse;
 import com.baro.webnhac_api.common.paging.PagingConstants;
 import com.baro.webnhac_api.module.nguoidung.entity.NguoiDung;
+import com.baro.webnhac_api.module.nguoidung.repository.NguoiDungRepository;
 import com.baro.webnhac_api.module.thongbao.dto.ThongBaoResponse;
 import com.baro.webnhac_api.module.thongbao.dto.WebSocketEvent;
 import com.baro.webnhac_api.module.thongbao.entity.ThongBao;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -23,11 +25,13 @@ public class NotificationService {
     private final ThongBaoRepository thongBaoRepository;
     private final ThongBaoMapper thongBaoMapper;
     private final SimpMessagingTemplate messagingTemplate;
+    private final NguoiDungRepository nguoiDungRepository;
 
     /**
      * Tạo thông báo trong DB và push realtime qua WebSocket tới user cụ thể.
      * FE subscribe tại: /user/{userId}/queue/notifications
      */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void sendToUser(NguoiDung nguoiDung, ThongBao.LoaiThongBao loai,
                            String noiDung, Long lienQuanId) {
         ThongBao thongBao = ThongBao.builder()
@@ -51,6 +55,16 @@ public class NotificationService {
                 "/queue/notifications",
                 event
         );
+    }
+
+    /**
+     * Gửi thông báo tới toàn bộ Staff/Admin đang hoạt động - dùng khi có nội dung mới
+     * cần duyệt (bài hát, album, báo cáo vi phạm, yêu cầu trở thành nhạc sĩ).
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void sendToStaffAndAdmins(ThongBao.LoaiThongBao loai, String noiDung, Long lienQuanId) {
+        nguoiDungRepository.findActiveStaffAndAdmins()
+                .forEach(staff -> sendToUser(staff, loai, noiDung, lienQuanId));
     }
 
     /**

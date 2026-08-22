@@ -40,7 +40,7 @@ public class DataSeeder {
 
                 log.warn("==============================================");
                 log.warn("Đã tạo tài khoản ADMIN mặc định:");
-                log.warn("  email: admin@webnhac.com");
+                    log.warn("  email: admin@webnhac.com");
                 log.warn("  password: Admin@123");
                 log.warn("  → Vui lòng đổi mật khẩu ngay sau khi đăng nhập lần đầu!");
                 log.warn("==============================================");

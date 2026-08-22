@@ -14,6 +14,8 @@ public interface BaiHatRepository extends JpaRepository<BaiHat, Long> {
 
     Page<BaiHat> findByTrangThai(TrangThaiDuyet trangThai, Pageable pageable);
 
+    Page<BaiHat> findByTrangThaiNot(TrangThaiDuyet trangThai, Pageable pageable);
+
     @Query("""
             SELECT b FROM BaiHat b
             WHERE b.trangThai = :trangThai

@@ -17,7 +17,8 @@ public interface FollowService {
     ArtistDashboardResponse getMyDashboard(NguoiDung currentUser);
 
     /**
-     * sort = "popular" (mặc định, theo tổng lượt nghe) hoặc "recent" (nghệ sĩ mới)
+     * sort = "popular" (mặc định, theo tổng lượt nghe) hoặc "recent" (nghệ sĩ mới).
+     * search khác rỗng thì bỏ qua sort, tìm theo tên.
      */
-    PageResponse<ArtistSummaryResponse> getArtists(String sort, int page, int limit);
+    PageResponse<ArtistSummaryResponse> getArtists(String sort, int page, int limit, String search);
 }

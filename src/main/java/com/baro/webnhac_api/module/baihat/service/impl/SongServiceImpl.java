@@ -119,11 +119,19 @@ public class SongServiceImpl implements SongService {
                 .loiBaiHat(request.getLoiBaiHat())
                 .thoiLuongGiay(request.getThoiLuongGiay())
                 .ngayPhatHanh(request.getNgayPhatHanh())
-                .trangThai(TrangThaiDuyet.CHO_DUYET)
+                .trangThai(TrangThaiDuyet.DA_DUYET)
                 .build();
 
         BaiHat saved = baiHatRepository.save(baiHat);
         log.info("✅ Lưu bài hát thành công vào DB - ID: {}", saved.getId());
+
+        try {
+            notificationService.sendToStaffAndAdmins(
+                    com.baro.webnhac_api.module.thongbao.entity.ThongBao.LoaiThongBao.BAI_HAT_CHO_DUYET,
+                    "Bài hát mới \"" + saved.getTenBaiHat() + "\" vừa được đăng, mời hậu kiểm", saved.getId());
+        } catch (Exception e) {
+            log.error("⚠️ Gửi thông báo cho Staff/Admin thất bại, không ảnh hưởng tới bài hát vừa lưu", e);
+        }
 
         return songMapper.toResponse(saved);
     }
@@ -187,8 +195,10 @@ public class SongServiceImpl implements SongService {
 
     @Override
     public PageResponse<SongResponse> getPendingSongs(int page, int limit) {
+        // Bài hát đăng lên là public ngay, nên danh sách "hậu kiểm" cho Staff/Admin
+        // hiển thị mọi bài chưa bị gỡ (khác TU_CHOI) để họ xác nhận hoặc gỡ xuống.
         Pageable pageable = PagingConstants.of(page, limit);
-        Page<BaiHat> songPage = baiHatRepository.findByTrangThai(TrangThaiDuyet.CHO_DUYET, pageable);
+        Page<BaiHat> songPage = baiHatRepository.findByTrangThaiNot(TrangThaiDuyet.TU_CHOI, pageable);
         return PageResponse.from(songPage.map(songMapper::toResponse));
     }
 
@@ -229,13 +239,28 @@ public class SongServiceImpl implements SongService {
 
         boolean hopLe = thoiGianNgheGiay != null && thoiGianNgheGiay >= minSecondsToCountView;
 
-        LichSuNghe lichSuNghe = LichSuNghe.builder()
-                .nguoiDung(currentUser)
-                .baiHat(baiHat)
-                .thoiGianNgheGiay(thoiGianNgheGiay)
-                .daTinhView(hopLe)
-                .build();
-        lichSuNgheRepository.save(lichSuNghe);
+        // Nghe lại cùng 1 bài trong vòng 30 phút -> gộp vào lịch sử gần nhất (giống YouTube),
+        // không tạo bản ghi lịch sử mới.
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        var recentEntry = lichSuNgheRepository
+                .findTopByNguoiDungIdAndBaiHatIdOrderByCreatedAtDesc(currentUser.getId(), id)
+                .filter(lsn -> lsn.getCreatedAt().isAfter(now.minusMinutes(30)));
+
+        if (recentEntry.isPresent()) {
+            LichSuNghe lichSuNghe = recentEntry.get();
+            lichSuNghe.setThoiGianNgheGiay(thoiGianNgheGiay);
+            lichSuNghe.setDaTinhView(lichSuNghe.getDaTinhView() || hopLe);
+            lichSuNghe.setCreatedAt(now);
+            lichSuNgheRepository.save(lichSuNghe);
+        } else {
+            LichSuNghe lichSuNghe = LichSuNghe.builder()
+                    .nguoiDung(currentUser)
+                    .baiHat(baiHat)
+                    .thoiGianNgheGiay(thoiGianNgheGiay)
+                    .daTinhView(hopLe)
+                    .build();
+            lichSuNgheRepository.save(lichSuNghe);
+        }
 
         if (hopLe) {
             baiHat.setLuotNghe(baiHat.getLuotNghe() + 1);
